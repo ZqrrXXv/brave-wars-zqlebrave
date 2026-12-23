@@ -26,6 +26,12 @@ select{width:100%}#price{color:#ffda8d;font-size:14px;margin:10px 0 0}
 #info{color:#ffdc84;font-weight:600}.catalog{grid-template-columns:repeat(3,minmax(0,1fr));margin:22px 0;gap:26px}
 .price{padding:9px 0;border-bottom:1px solid #ffffff1a;display:flex;justify-content:space-between;font-size:14px}.price strong{font:700 14px Segoe UI,sans-serif;letter-spacing:0;color:#ffdc84}
 @media(max-width:780px){.catalog,.choices{grid-template-columns:1fr}#battle{width:calc(100% + 24px);margin-left:-12px}#skins button{font-size:clamp(8px,2.4vw,11px)}.grid{align-items:start}}
+
+#rift{isolation:isolate;position:relative;display:grid;grid-template-columns:32% auto;align-items:center;margin-top:22px;border:1px solid #6742a3;border-radius:20px;overflow:hidden;padding:0 22px 0 0;background:radial-gradient(ellipse at 18% 52%,#321064 0,#130d26 51%,#100d21 100%)}
+#rift:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(124deg,transparent 0 32px,#eab6ff05 33px 34px)}
+#rift h3{margin:8px 0;color:#fff4ff;font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.6px}
+#rift small{color:#82fff4}#rift p{color:#dbcff4;margin:0}#rift canvas{max-width:290px;width:100%;display:block;animation:none;justify-self:center}
+@media(max-width:680px){#rift{grid-template-columns:1fr;padding:4px 16px 21px;text-align:center}#rift canvas{max-width:210px}#rift p{font-size:15px}}
 </style></head>
 <body><main><nav><strong>BRAVE <span>WARS</span></strong><a href="https://www.twitch.tv/zqlebrave" target="_blank" rel="noopener">ZQLEBRAVE ↗</a></nav>
 <header><div><h1>Crée ta mascotte</h1><p>Choisis ton compagnon, sa couleur et son accessoire. Retrouve-le en bas du stream.</p></div><button id="shuffle">Surprends-moi ✦</button></header>
@@ -36,11 +42,12 @@ select{width:100%}#price{color:#ffda8d;font-size:14px;margin:10px 0 0}
 
 <section class="arena">
 <small>BRAVE WARS &nbsp; / &nbsp; 777</small><h2>Les cinq gardiens</h2>
-<p>Chaque victoire débloque le gardien suivant pour toute la chaîne. En cas de défaite, retente le même combat. Après Solkar, retour à Vorax.</p>
+<p>Chaque victoire débloque le gardien suivant pour toute la chaîne. En cas de défaite, retente le même combat. Après Solkar, le cycle reprend… en général.</p>
 <div class="choices"><label>Gardien<select id="boss"></select></label><label>Rang de ta mascotte<select id="rank"></select></label></div>
 <canvas id="battle" width="960" height="260" aria-label="Aperçu du gardien et des effets de rang"></canvas>
 <p id="info"></p><div class="row"><button id="replay">Revoir l’attaque</button><span>Simulation libre · Ton rang dépend de ton XP en live.</span></div>
 <p class="rules"><b>En direct</b> &nbsp; <code>!boss</code> appelle le gardien. Tu as 2 minutes et une action toutes les 8 s. Utilise <code>!attaque</code>, <code>!defense</code> ou <code>!soin</code>, puis <code>!ultime</code> après trois actions. Entre deux combats, tape <code>!brave</code> pour voir ton rang et <code>!duel</code> seul pour défier le roi.</p>
+<aside id="rift"><canvas width="580" height="500" aria-label="Silhouette encapuchonnée entourée de points d’interrogation"></canvas><div><small>VI &nbsp; / &nbsp; ???</small><h3>Et si Solkar n’était pas le dernier ?</h3><p>Quand sa couronne tombe, garde les yeux sur le ciel. Parfois, le compte à rebours commence…</p></div></aside>
 </section>
 <section class="arena"><small>BRAVE COINS &nbsp; / &nbsp; 18 OBJETS</small><h2>La boutique</h2>
 <p>Envoie <code>!coins</code> pour ton solde. Pour acheter et équiper un objet, envoie sa commande seule dans le chat. Les objets restent dans ton inventaire.</p>
@@ -475,4 +482,85 @@ function demoFight(){
 }
 el('boss').onchange=el('rank').onchange=el('replay').onclick=demoFight
 Promise.all(Object.values(images).map(im=>im.decode())).then(demoFight)
+
+function veil(c,time,phase=0){
+ const tau=Math.PI*2,ink='#07051a',aqua='#77fff3',violet='#ba87ff',pale='#fff3ff'
+ function shape(d,fill,stroke,width=1.5){
+  const p=new Path2D(d)
+  if(fill){c.fillStyle=fill;c.fill(p)}
+  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke(p)}
+ }
+ function both(draw){c.save();draw();c.scale(-1,1);draw();c.restore()}
+ function ring(r,start,end,color,width=1){
+  c.beginPath();c.arc(0,0,r,start,end);c.strokeStyle=color;c.lineWidth=width;c.stroke()
+ }
+ const pulse=Math.sin(time*2.7),accent=phase===3?'#ff67ba':aqua
+ c.save();c.lineJoin='round'
+ const bg=c.createRadialGradient(0,0,20,0,0,120)
+ bg.addColorStop(0,'#1f093f');bg.addColorStop(.52,'#6327baae');bg.addColorStop(.83,'#aa65ff36');bg.addColorStop(1,'#6135ff00')
+ c.fillStyle=bg;c.fillRect(-120,-120,240,240)
+ ring(86,0,tau,'#bca9ff50');ring(102,0,tau,'#a065ff48')
+ for(let i=0;i<6;i++){
+  const f=time*.45+i*tau/6
+  ring(89,f,f+.52,'#844ef4',2)
+  ring(93,-f,-f+.22,accent,1.3)
+ }
+ for(let j=0;j<34;j++){
+  const a=j*2.4+time*.12,r=70+(j*61)%46,k=1.4+Math.sin(j*2.7+time*2)
+  c.save();c.translate(r*Math.cos(a),r*Math.sin(a));c.rotate(Math.PI*.25)
+  c.fillStyle=j%4?violet:accent;c.fillRect(-k/2,-k/2,k,k);c.restore()
+ }
+ c.save();c.translate(0,3*Math.sin(time*2))
+ both(()=>{
+  shape('M18 -38 Q56 -45 66 -75 Q75 -41 44 -16 L75 -37 62 2 44 14 57 20 41 59 20 78 21 21Z',ink,violet)
+  shape('M42 -22Q59 -39 64 -60L56 -31Z M50 -5L68 -26 58 -3Z','#532394')
+  shape('M22 18Q41 58 76 43L63 65 35 62 44 79 15 68Z','#140c32','#9a61f5')
+  if(phase>=2)shape('M42 20L70 -3 56 24 72 19 51 39Z','#342062',accent)
+ })
+ shape('M0 -76Q43 -52 48 -6L40 34 22 62 0 84 -22 62 -40 34 -48 -6Q-43 -52 0 -76Z',ink,'#cfb6ff',2.4)
+ both(()=>{
+  shape('M0 -73L33 -30 46 -5 42 13 32 -13 0 -36Z','#27124e')
+  shape('M0 -73L29 -32 10 -44Z','#56339c')
+  shape('M1 39L40 11 28 45 12 51 0 80Z','#201044','#8350d6')
+  shape('M7 43L35 23 26 38Z','#532aa1')
+  if(phase>=2)shape('M8 -2L32 -13 24 -1 11 5Z',accent,pale,1)
+  if(phase===3)shape('M24 7L13 19 17 7Z M28 0L34 -4 30 9Z',pale)
+ })
+ c.shadowBlur=10;c.shadowColor=accent
+ shape('M0 -64L8 -51 0 -34 -8 -51Z',accent,pale)
+ shape('M0 37L7 48 0 62 -7 48Z',accent,pale)
+ if(phase<2){
+  c.fillStyle=pale;c.font='italic 900 51px Segoe UI, sans-serif';c.textAlign='center';c.textBaseline='middle'
+  c.fillText('?',-1,2+pulse*2)
+ }else{
+  shape('M0 3L6 15 0 28 -6 15Z',ink,accent)
+  shape('M0 -30L6 -16 0 -9 -6 -16Z',pale)
+ }
+ c.restore()
+ for(let i=0;i<9;i++){
+  const angle=time*(.29+phase*.06)+i*tau/9,r=99+4*Math.sin(time*2+i*2.3)
+  c.save();c.translate(Math.cos(angle)*r,Math.sin(angle)*r)
+  c.rotate(.23*Math.sin(2*time+i));c.textAlign='center';c.textBaseline='middle'
+  c.font='900 '+(22+5*Math.cos(time*2+i))+'px Segoe UI, sans-serif'
+  c.strokeStyle=ink;c.lineWidth=5;c.strokeText('?',0,0)
+  c.fillStyle=i%3===0?accent:pale;c.shadowBlur=9;c.shadowColor=i%3===0?accent:'#aa63ff';c.fillText('?',0,0);c.restore()
+ }
+ c.restore()
+}
+
+{
+ const canvas=document.querySelector('#rift canvas'),pen=canvas.getContext('2d')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let raf=0,visible=false,prev=-100
+ function paintRift(ms){
+  if(ms-prev>=40||reduced.matches){
+   prev=ms
+   pen.clearRect(0,0,580,500);pen.save();pen.translate(290,252);pen.scale(1.95,1.95);veil(pen,ms/1000);pen.restore()
+  }
+  if(visible&&!reduced.matches)raf=requestAnimationFrame(paintRift)
+ }
+ const restart=()=>{cancelAnimationFrame(raf);prev=-100;paintRift(0)}
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;restart()}).observe(canvas)
+ reduced.addEventListener('change',restart)
+}
 </script></body></html>
